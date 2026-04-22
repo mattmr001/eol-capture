@@ -1,0 +1,87 @@
+appId: host.exp.Exponent
+---
+# Demo flow for QuickTime recording — the capture side of the paper's
+# async-pipeline story (§5/§6/§7). Shows camera UX on iOS Simulator using
+# the bundled test image (DEMO_MODE required), two burst captures, return
+# to the inbox.
+#
+# In-place swipes are used as pauses (Maestro has no bare 'wait').
+#
+# Prereq:
+#   1. server running (make server)
+#   2. app running with demo mode enabled (make app-demo)
+#   3. make reset && make demo
+#   4. app on home showing "EOL Care — Waterloo April 2026"
+
+# Open the study
+- tapOn: ".*Waterloo.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Go Wish.*"
+    timeout: 5000
+- waitForAnimationToEnd
+
+# Linger ~2.5s on study detail
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 2500
+
+# Open the Go Wish session inbox
+- tapOn: ".*Go Wish session.*"
+- waitForAnimationToEnd
+
+# Linger ~3s on the inbox starting state
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 3000
+
+# Enter capture flow
+- tapOn: ".*Capture Photo.*"
+- assertVisible: ".*Participant.*"
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1500
+- tapOn: ".*P001.*"
+- tapOn: ".*Open Camera.*"
+
+# Wait for the demo viewfinder to render
+- extendedWaitUntil:
+    visible:
+      id: "Shutter"
+    timeout: 10000
+- waitForAnimationToEnd
+
+# Linger ~2.5s on the viewfinder (test image visible)
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 2500
+
+# First capture
+- tapOn:
+    id: "Shutter"
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1500
+
+# Second capture — camera stays open in burst mode
+- tapOn:
+    id: "Shutter"
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 2000
+
+# Exit via Done — back to session inbox
+- tapOn: ".*Done.*"
+- waitForAnimationToEnd
+
+# Final linger ~5s — see the new captures appear alongside the seeded ones
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 5000

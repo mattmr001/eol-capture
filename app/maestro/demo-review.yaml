@@ -1,0 +1,126 @@
+appId: host.exp.Exponent
+---
+# Demo flow for QuickTime recording. Tells the paper's async/queue/review
+# story via realistic mixed-state data. All text matchers are regex-globbed
+# (.*X.*) for resilience against styling, badges, and adjacent labels.
+#
+# In-place swipes are used as pauses (Maestro has no bare 'wait').
+#
+# Prereq:
+#   1. server running (make server)
+#   2. app running with demo mode enabled (make app-demo)
+#   3. make reset && make demo
+#   4. app on home showing "EOL Care — Waterloo April 2026"
+
+# Open the study
+- tapOn: ".*Waterloo.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Go Wish.*"
+    timeout: 5000
+- waitForAnimationToEnd
+
+# Linger ~2.5s on study detail so viewer sees the three participants
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 2500
+
+# Open the Go Wish session (UI label is "{protocol name} session")
+- tapOn: ".*Go Wish session.*"
+- waitForAnimationToEnd
+
+# Linger ~3.5s on the session inbox — mixed-state captures visible
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 3500
+
+# Open the P002 capture (has flagged items)
+- tapOn: ".*P002.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Review.*"
+    timeout: 5000
+- waitForAnimationToEnd
+
+# Linger ~2.5s on the review screen
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 2500
+
+# Scroll through the extraction so the flagged items are in view
+- scrollUntilVisible:
+    element: ".*Resolve flagged.*"
+    direction: DOWN
+
+# Linger ~1.5s before the first correction
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1500
+
+# Correct the first flagged item
+- tapOn: ".*To be mentaly aware.*"
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1200
+- eraseText: 30
+- inputText: "To be mentally aware"
+- pressKey: Enter
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1500
+
+# Correct the second flagged item
+- scrollUntilVisible:
+    element: ".*finacial affairs.*"
+    direction: DOWN
+- tapOn: ".*finacial affairs.*"
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1200
+- eraseText: 40
+- inputText: "To have my financial affairs in order"
+- pressKey: Enter
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1500
+
+# Approve
+- scrollUntilVisible:
+    element: ".*Approve.*"
+    direction: DOWN
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 1000
+- tapOn: ".*Approve.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Approved.*"
+    timeout: 5000
+- waitForAnimationToEnd
+
+# Linger ~3s on the approved state
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 3000
+
+# Back to the session inbox — show the state transition
+- tapOn:
+    text: ".*Session.*"
+    optional: true
+- waitForAnimationToEnd
+
+# Final linger ~3.5s on the inbox with P002 now approved
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 80%"
+    duration: 3500

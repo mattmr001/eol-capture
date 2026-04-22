@@ -1,0 +1,78 @@
+appId: host.exp.Exponent
+---
+# End-to-end: sticky-notes burst capture, in-camera participant switch,
+# verify inbox shows mixed tags after exit.
+
+- stopApp
+- openLink: exp://localhost:8081
+
+# Wait for studies to load
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care — Waterloo April 2026"
+    timeout: 45000
+- tapOn:
+    text: "Continue"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care — Waterloo April 2026"
+    timeout: 10000
+
+- tapOn: "EOL Care — Waterloo April 2026"
+- extendedWaitUntil:
+    visible:
+      text: ".*Sticky Note.*"
+    timeout: 10000
+
+# Start a new Sticky Notes session
+- tapOn: ".*Sticky Note.*"
+- assertVisible: ".*Sticky Note.*session.*"
+- tapOn: ".*Sticky Note.*session.*"
+- assertVisible: "Capture Photo"
+
+# Enter camera with P001
+- tapOn: "Capture Photo"
+- tapOn: "P001"
+- tapOn: "Open Camera"
+
+# Burst 3 shots for P001 — wait for Shutter as camera-ready signal
+# instead of asserting P001 text in the native camera overlay.
+- extendedWaitUntil:
+    visible:
+      id: "Shutter"
+    timeout: 10000
+- tapOn:
+    id: "Shutter"
+- tapOn:
+    id: "Shutter"
+- tapOn:
+    id: "Shutter"
+- takeScreenshot: screenshots/burst-01-p001-three-shots
+
+# Switch to P002 via in-camera dropdown.
+# Use testID for a stable selector regardless of current participant code.
+- tapOn:
+    id: "ParticipantPickerTrigger"
+- extendedWaitUntil:
+    visible:
+      id: "ParticipantOption-P002"
+    timeout: 3000
+- takeScreenshot: screenshots/burst-02-dropdown-open
+- tapOn:
+    id: "ParticipantOption-P002"
+- takeScreenshot: screenshots/burst-03-switched-to-p002
+
+# Burst 2 shots for P002
+- tapOn:
+    id: "Shutter"
+- tapOn:
+    id: "Shutter"
+
+# Exit and verify mixed tags in inbox. CaptureRow groups children into a
+# single accessibility node ("P001, Sticky Note Columns, Queued"), so we
+# match with a substring regex rather than exact text.
+- tapOn: "Done"
+- assertVisible: ".*P001.*"
+- assertVisible: ".*P002.*"
+- takeScreenshot: screenshots/burst-04-inbox-mixed-tags

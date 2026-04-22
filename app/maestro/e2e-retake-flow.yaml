@@ -1,0 +1,65 @@
+appId: host.exp.Exponent
+---
+# End-to-end: retake a capture from the review screen.
+# Requires /dev/demo seed (P001 in session with Approved, P002 Ready, P003 Ready).
+
+- stopApp
+- openLink: exp://localhost:8081
+
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care — Waterloo April 2026"
+    timeout: 45000
+- tapOn:
+    text: "Continue"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care — Waterloo April 2026"
+    timeout: 10000
+
+- tapOn: "EOL Care — Waterloo April 2026"
+- extendedWaitUntil:
+    visible:
+      text: ".*Go Wish.*"
+    timeout: 10000
+
+# Open the morning Go Wish session (has 3 seeded captures)
+- tapOn: ".*Go Wish.*session.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Ready for review.*"
+    timeout: 10000
+
+# Tap the first ready capture row — use the Ready chip as the target
+- tapOn: ".*Ready for review.*"
+
+# Review screen with P002 (seeded state) or P003. Retake button sits below
+# the extraction list — scroll it into view before tapping.
+- scrollUntilVisible:
+    element: "Retake"
+    direction: DOWN
+- takeScreenshot: screenshots/retake-01-review-before
+
+- tapOn: "Retake"
+
+# Camera now in retake mode. Text inside the native CameraView overlay isn't
+# reliably indexed by Maestro — wait on Shutter id as the camera-ready signal.
+- extendedWaitUntil:
+    visible:
+      id: "Shutter"
+    timeout: 10000
+- takeScreenshot: screenshots/retake-02-camera-mode
+
+- tapOn:
+    id: "Shutter"
+
+# Back on review screen. Capture is queued (Waiting for extraction) or
+# being processed (Processing...) — depending on how fast the worker polls.
+# Either state confirms the retake replaced the image and re-extraction
+# is pending, which is the design intent.
+- extendedWaitUntil:
+    visible:
+      text: ".*(Processing|Waiting for extraction).*"
+    timeout: 10000
+- takeScreenshot: screenshots/retake-03-review-processing

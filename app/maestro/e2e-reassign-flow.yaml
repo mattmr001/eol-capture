@@ -1,0 +1,63 @@
+appId: host.exp.Exponent
+---
+# End-to-end: reassign a capture's participant from the review screen.
+
+- stopApp
+- openLink: exp://localhost:8081
+
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care — Waterloo April 2026"
+    timeout: 45000
+- tapOn:
+    text: "Continue"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care — Waterloo April 2026"
+    timeout: 10000
+
+- tapOn: "EOL Care — Waterloo April 2026"
+- extendedWaitUntil:
+    visible:
+      text: ".*Go Wish.*"
+    timeout: 10000
+
+- tapOn: ".*Go Wish.*session.*"
+- extendedWaitUntil:
+    visible:
+      text: ".*Ready for review.*"
+    timeout: 10000
+
+# Tap a ready row — enter review. Gate on the picker trigger (top of screen,
+# no scroll needed) rather than Retake button which sits below the fold.
+- tapOn: ".*Ready for review.*"
+- extendedWaitUntil:
+    visible:
+      id: "ParticipantPickerTrigger"
+    timeout: 10000
+- takeScreenshot: screenshots/reassign-01-review-open
+
+# Open participant dropdown via stable testID on the picker trigger.
+- tapOn:
+    id: "ParticipantPickerTrigger"
+- extendedWaitUntil:
+    visible:
+      id: "ParticipantOption-P001"
+    timeout: 3000
+- takeScreenshot: screenshots/reassign-02-dropdown-open
+
+# Pick P001 (always present in the dropdown regardless of current tag).
+- tapOn:
+    id: "ParticipantOption-P001"
+- takeScreenshot: screenshots/reassign-03-header-updated
+
+# Go back to session inbox — verify P001 appears on the row
+- tapOn:
+    text: "Session"
+    optional: true
+- tapOn:
+    id: "com.expo.Client:id/back"
+    optional: true
+- assertVisible: ".*P001.*"
+- takeScreenshot: screenshots/reassign-04-inbox-updated

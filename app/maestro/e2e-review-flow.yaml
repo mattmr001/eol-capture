@@ -1,0 +1,92 @@
+appId: host.exp.Exponent
+---
+# End-to-end: navigate to seeded capture → review → correct flagged item → approve
+# Prereq: run `make seed` before this test
+
+- stopApp
+- openLink: exp://localhost:8081
+
+# Wait for app to load with seeded data
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care Test"
+    timeout: 45000
+
+# Dismiss Expo Go developer menu if it appears
+- tapOn:
+    text: "Continue"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "EOL Care Test"
+    timeout: 10000
+
+# Open the study
+- tapOn: "EOL Care Test"
+- extendedWaitUntil:
+    visible:
+      text: ".*Go Wish.*"
+    timeout: 10000
+- assertVisible: ".*P001.*"
+- takeScreenshot: screenshots/review-01-study-detail
+
+# Open the session (tap the session row, not the protocol pill)
+- tapOn: ".*Go Wish session.*"
+- takeScreenshot: screenshots/review-02-session-inbox
+
+# Open the capture for review
+- tapOn: ".*P001.*"
+- assertVisible: "Review"
+- takeScreenshot: screenshots/review-03-review-screen
+
+# Verify participant header (visible at top). Picker trigger's a11y label
+# is "Participant: P001. Tap to change." — use regex substring.
+- assertVisible: ".*P001.*"
+# Retake/Approve row sits below the extraction list. Scroll until Retake
+# is in view. We skip asserting "Approve" here because with flagged items
+# present (the seeded state), the button label is "Resolve flagged items
+# first", not "Approve" — the approval path is verified later in this flow.
+- scrollUntilVisible:
+    element: "Retake"
+    direction: DOWN
+- assertVisible: "Retake"
+
+# Verify extraction items are visible
+- assertVisible: "To be free from pain"
+- assertVisible: ".*5 extracted.*"
+
+# Verify flagged items exist — approve should be disabled
+- scrollUntilVisible:
+    element: ".*Resolve flagged.*"
+    direction: DOWN
+- assertVisible: ".*Resolve flagged.*"
+- takeScreenshot: screenshots/review-04-flagged-items
+
+# Correct a flagged item — tap on it to edit
+- tapOn: "To be at peece"
+- assertVisible: "Save"
+- takeScreenshot: screenshots/review-05-editing-item
+
+# Type the correction and save via keyboard submit
+- eraseText: 30
+- inputText: "To be at peace"
+- pressKey: Enter
+
+# Correct the second flagged item
+- scrollUntilVisible:
+    element: "To be able to say goodby"
+    direction: DOWN
+- tapOn: "To be able to say goodby"
+- eraseText: 30
+- inputText: "To be able to say goodbye"
+- pressKey: Enter
+
+# Now approve should be enabled
+- scrollUntilVisible:
+    element: "Approve"
+    direction: DOWN
+- tapOn: "Approve"
+
+# Verify approved state
+- assertVisible: "Approved"
+- takeScreenshot: screenshots/review-06-approved

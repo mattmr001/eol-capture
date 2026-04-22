@@ -1,0 +1,101 @@
+appId: host.exp.Exponent
+---
+# End-to-end: create study → add participant → start session via protocol → verify inbox
+
+- stopApp
+- openLink: exp://localhost:8081
+
+# Cold start: Expo Go boot + bundle download + fonts + server check + data fetch
+- extendedWaitUntil:
+    visible:
+      text: "Create Study"
+    timeout: 45000
+
+# Dismiss Expo Go developer menu if it appears (first-launch only)
+- tapOn:
+    text: "Continue"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "Create Study"
+    timeout: 10000
+- takeScreenshot: screenshots/01-home-empty
+
+# Create a study (simplified — just name, no protocol)
+- tapOn: "Create Study"
+- assertVisible: "Study Name"
+- tapOn: "Study Name"
+- inputText: "EOL Care Test"
+- takeScreenshot: screenshots/02-create-study
+- hideKeyboard
+# Title is "New Study" now, so "Create Study" is unambiguous (only the button)
+- tapOn: "Create Study"
+
+# Back on home — study should appear
+- assertVisible: "EOL Care Test"
+- takeScreenshot: screenshots/03-home-with-study
+
+# Open the study
+- tapOn: "EOL Care Test"
+# Wait for data to load (protocol pills appear after fetch)
+- extendedWaitUntil:
+    visible:
+      text: ".*Go Wish.*"
+    timeout: 10000
+- assertVisible: "Add participants"
+- assertVisible: "Sessions"
+- takeScreenshot: screenshots/04-study-detail-empty
+
+# Add a participant (tap the participant card)
+- tapOn: "Add participants"
+- assertVisible: "Participant Code"
+- tapOn: "Participant Code"
+- inputText: "P001"
+- takeScreenshot: screenshots/05-add-participant
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save Participant"
+    direction: DOWN
+- tapOn: "Save Participant"
+
+# Back on study detail — participant should appear in the card
+- assertVisible: ".*P001.*"
+- takeScreenshot: screenshots/06-study-with-participant
+
+# Start a Go Wish session (tap the protocol pill)
+- tapOn: ".*Go Wish.*"
+
+# Session should appear in the list
+- assertVisible: ".*Go Wish session.*"
+- takeScreenshot: screenshots/07-study-with-session
+
+# Open the session inbox (empty — no captures yet)
+- tapOn: ".*Go Wish session.*"
+- assertVisible: "Capture Photo"
+- takeScreenshot: screenshots/08-session-inbox-empty
+
+# Enter capture flow — select participant, open camera
+- tapOn: "Capture Photo"
+- assertVisible: "Participant"
+- tapOn: "P001"
+- tapOn: "Open Camera"
+
+# Camera stays open after each capture — take 2 photos in one session.
+# Wait for Shutter id (stable) rather than asserting P001 text in the native
+# CameraView overlay — Maestro can't reliably index React Text inside the
+# native camera surface.
+- extendedWaitUntil:
+    visible:
+      id: "Shutter"
+    timeout: 10000
+- takeScreenshot: screenshots/09-camera-open
+- tapOn:
+    id: "Shutter"
+- tapOn:
+    id: "Shutter"
+- takeScreenshot: screenshots/10-camera-after-burst
+
+# Exit via Done (not Back) — return to session inbox
+- tapOn: "Done"
+- assertVisible: ".*P001.*"
+- takeScreenshot: screenshots/11-session-inbox-with-captures
